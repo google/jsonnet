@@ -70,9 +70,16 @@ def return_types():
         },
     }
 
+# Parameter names longer than one character, which do not end up in CPython's
+# cache of single-character bytes objects.
+def multichar_params(alpha, bravo):
+    return alpha + bravo
+
+
 native_callbacks = {
     'concat': (('a', 'b'), concat),
     'return_types': ((), return_types),
+    'multichar_params': (('alpha', 'bravo'), multichar_params),
 }
 
 
@@ -178,6 +185,14 @@ class JsonnetTests(unittest.TestCase):
             native_callbacks=native_callbacks,
         )
         self.assertEqual(json_str, "84\n")
+
+    def test_native_multichar_param_names(self):
+        json_str = _jsonnet.evaluate_snippet(
+            self.test_filename,
+            "std.native('multichar_params')(alpha='foo', bravo='bar')",
+            native_callbacks=native_callbacks,
+        )
+        self.assertEqual(json_str, '"foobar"\n')
 
 if __name__ == '__main__':
     unittest.main()

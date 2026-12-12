@@ -448,10 +448,13 @@ static int handle_native_callbacks(struct JsonnetVm *vm, PyObject *native_callba
         num_params = PyTuple_Size(params);
         /* Include space for terminating NULL. */
         const char **params_c = malloc(sizeof(const char*) * (num_params + 1));
+        /* jsonnet_native_callback() below is what reads the parameter names, so
+         * the UTF-8 buffers have to stay alive until after that call. */
+        struct StrRefAndObj *params_utf8 =
+            malloc(sizeof(struct StrRefAndObj) * (num_params + 1));
         for (i = 0; i < num_params ; ++i) {
-            struct StrRefAndObj param_c_utf8 = get_py_utf8_string(PyTuple_GetItem(params, i));
-            params_c[i] = param_c_utf8.cstr;
-            release_py_utf8_string(&param_c_utf8);
+            params_utf8[i] = get_py_utf8_string(PyTuple_GetItem(params, i));
+            params_c[i] = params_utf8[i].cstr;
         }
         params_c[num_params] = NULL;
         (*ctxs)[num_natives].vm = vm;
@@ -461,6 +464,10 @@ static int handle_native_callbacks(struct JsonnetVm *vm, PyObject *native_callba
         jsonnet_native_callback(vm, key_utf8.cstr, cpython_native_callback, &(*ctxs)[num_natives],
                                 params_c);
         release_py_utf8_string(&key_utf8);
+        for (i = 0; i < num_params ; ++i) {
+            release_py_utf8_string(&params_utf8[i]);
+        }
+        free(params_utf8);
         free(params_c);
         num_natives++;
     }
