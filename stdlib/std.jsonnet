@@ -689,7 +689,8 @@ limitations under the License.
                 + i + ', got ' + std.type(val)
         else
           local exponent = if val != 0 then std.floor(std.log(std.abs(val)) / std.log(10)) else 0;
-          if exponent < -4 || exponent >= fpprec then
+          local precision = std.max(1, fpprec);
+          if exponent < -4 || exponent >= precision then
             render_float_sci(val,
                              zp,
                              cflags.blank,
@@ -697,16 +698,20 @@ limitations under the License.
                              cflags.alt,
                              cflags.alt,
                              code.caps,
-                             fpprec - 1)
+                             precision - 1)
           else
-            local digits_before_pt = std.max(1, exponent + 1);
+            // Leading zeros after the point are not significant. Rounding
+            // a fraction up to the next power of ten uses one fewer place.
+            local places = precision - exponent - 1;
+            local carry = exponent < 0 &&
+                          std.abs(val) * std.pow(10, places) + 0.5 >= std.pow(10, precision);
             render_float_dec(val,
                              zp,
                              cflags.blank,
                              cflags.plus,
                              cflags.alt,
                              cflags.alt,
-                             fpprec - digits_before_pt)
+                             if carry then places - 1 else places)
       else if code.ctype == 'c' then
         if std.type(val) == 'number' then
           std.char(val)

@@ -218,6 +218,13 @@ std.assertEqual(std.format('%.4f', [0.99995]), '1.0000') &&
 // g
 
 std.assertEqual(std.format('%g', [0]), '0') &&
+std.assertEqual(std.format('%.3g', [0.001234]), '0.00123') &&
+std.assertEqual(std.format('%.0g', [0.01234]), '0.01') &&
+std.assertEqual(std.format('%.0g', [0]), '0') &&
+std.assertEqual(std.format('%g', [0.001234]), '0.001234') &&
+std.assertEqual(std.format('%#g', [0.0001]), '0.000100000') &&
+std.assertEqual(std.format('%#.2g', [0.09998]), '0.10') &&
+std.assertEqual(std.format('%.2g', [0.00001234]), '1.2e-05') &&
 std.assertEqual(std.format('%#.3g', [1000000001]), '1.00e+09') &&
 std.assertEqual(std.format('%#.3g', [1100]), '1.10e+03') &&
 std.assertEqual(std.format('%#.3g', [1.1]), '1.10') &&
@@ -252,6 +259,7 @@ std.assertEqual(std.format('%10.5g', [1.1]), '       1.1') &&
 
 // G
 std.assertEqual(std.format('%G', [0]), '0') &&
+std.assertEqual(std.format('%.3G', [-0.012345]), '-0.0123') &&
 std.assertEqual(std.format('%#.3G', [1000000001]), '1.00E+09') &&
 std.assertEqual(std.format('%#.3G', [1100]), '1.10E+03') &&
 std.assertEqual(std.format('%#.3G', [1.1]), '1.10') &&
