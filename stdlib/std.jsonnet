@@ -556,6 +556,41 @@ limitations under the License.
       local dec2 = pad_left(dec, zp2, '0');
       (if neg then '-' else if plus then '+' else if blank then ' ' else '') + dec2;
 
+    // Repeated division by ten rounds the quotient of large binary64
+    // integers. Split the exact significand into base-10^9 limbs and restore
+    // the exponent in shifts small enough for exact integer arithmetic.
+    local render_large_decimal(neg, mag, min_chars, min_digits, blank, plus) =
+      local base = 1000000000;
+      local significand = std.mantissa(mag) * 9007199254740992;
+      local exponent = std.exponent(mag) - 53;
+      local initial = [significand % base, std.floor(significand / base)];
+
+      local multiply(limbs, bits) =
+        local factor = std.pow(2, bits);
+        local step(i, carry, out) =
+          if i == std.length(limbs) then
+            out + if carry == 0 then [] else [carry]
+          else
+            local value = limbs[i] * factor + carry;
+            step(i + 1, std.floor(value / base), out + [value % base]) tailstrict;
+        step(0, 0, []);
+
+      local expand(limbs, bits) =
+        if bits == 0 then limbs
+        else
+          // 2^23 * 10^9 - 1 is less than 2^53.
+          local step = std.min(bits, 23);
+          expand(multiply(limbs, step), bits - step) tailstrict;
+
+      local limbs = expand(initial, exponent);
+      local last = std.length(limbs) - 1;
+      local dec = std.join('', [
+        render_int(false, limbs[i], 0, if i == last then 0 else 9, false, false, 10, '')
+        for i in std.reverse(std.range(0, last))
+      ]);
+      local sign = if neg then '-' else if plus then '+' else if blank then ' ' else '';
+      sign + pad_left(dec, std.max(min_chars - std.length(sign), min_digits), '0');
+
     // Render an integer in hexadecimal.
     local render_hex(n__, min_chars, min_digits, blank, plus, add_zerox, capitals) =
       local numerals = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -638,7 +673,11 @@ limitations under the License.
           error 'Format required number at '
                 + i + ', got ' + std.type(val)
         else
-          render_int(val <= -1, std.floor(std.abs(val)), zp, iprec, cflags.blank, cflags.plus, 10, '')
+          local mag = std.floor(std.abs(val));
+          if mag <= 9007199254740992 then
+            render_int(val <= -1, mag, zp, iprec, cflags.blank, cflags.plus, 10, '')
+          else
+            render_large_decimal(val <= -1, mag, zp, iprec, cflags.blank, cflags.plus)
       else if code.ctype == 'o' then
         if std.type(val) != 'number' then
           error 'Format required number at '

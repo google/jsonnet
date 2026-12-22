@@ -75,6 +75,20 @@ std.assertEqual(std.format('thing-%#-5.3d', [-0.3]), 'thing-000  ') &&
 std.assertEqual(std.format('thing-%#-5.3i', [-0.3]), 'thing-000  ') &&
 std.assertEqual(std.format('thing-%#-5.3u', [-0.3]), 'thing-000  ') &&
 
+// Binary64 integers above 2^53 require exact decimal digits, not rounded quotients.
+std.assertEqual(std.format('%d', 1e308),
+                '10000000000000000109790636294404554174049230967731184633681068290315' +
+                '75854049114915371633289784946888990612496697211725156115902837431400' +
+                '88328307009198146046031271664502933027185697489699588559043338384466' +
+                '16500117842689762621294517762809119578670745812278397017178441510529' +
+                '1802893207873272974885715430223118336') &&
+std.assertEqual(std.format('%d', 9007199254740991), '9007199254740991') &&
+std.assertEqual(std.format('%d', 9007199254740992), '9007199254740992') &&
+std.assertEqual(std.format('%d', 9007199254740994), '9007199254740994') &&
+std.assertEqual(std.format('%+022i', 9007199254740998), '+000009007199254740998') &&
+std.assertEqual(std.format('%.20d', 9007199254740998), '00009007199254740998') &&
+std.assertEqual(std.format('%22u', -9007199254740998), '     -9007199254740998') &&
+
 // o
 std.assertEqual(std.format('thing-%o', [10]), 'thing-12') &&
 std.assertEqual(std.format('thing-%lo', [10]), 'thing-12') &&
