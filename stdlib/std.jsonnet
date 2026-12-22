@@ -614,16 +614,33 @@ limitations under the License.
     // Render floating point in scientific form
     local render_float_sci(n__, zero_pad, blank, plus, ensure_pt, trailing, caps, prec) =
       local exponent = if n__ == 0 then 0 else std.floor(std.log(std.abs(n__)) / std.log(10));
-      local suff = (if caps then 'E' else 'e')
-                   + render_int(exponent < 0, std.abs(exponent), 3, 0, false, true, 10, '');
       local mantissa = if exponent == -324 then
         // Avoid a rounding error where std.pow(10, -324) is 0
         // -324 is the smallest exponent possible.
         n__ * 10 / std.pow(10, exponent + 1)
       else
         n__ / std.pow(10, exponent);
+      local magnitude = std.abs(mantissa);
+      // Use the same rounding as render_float_dec. If it would print exactly
+      // 10, print 1 with the next exponent instead, without rounding again.
+      local carry =
+        if prec < 0 || magnitude < 9.5 then
+          false
+        else
+          local denominator = std.pow(10, prec);
+          local numerator = magnitude * denominator + 0.5;
+          std.floor(numerator / denominator) == 10 && std.floor(numerator) % denominator == 0;
+      local formatted_exponent = exponent + (if carry then 1 else 0);
+      local suff = (if caps then 'E' else 'e')
+                   + render_int(formatted_exponent < 0, std.abs(formatted_exponent), 3, 0, false, true, 10, '');
       local zp2 = zero_pad - std.length(suff);
-      render_float_dec(mantissa, zp2, blank, plus, ensure_pt, trailing, prec) + suff;
+      render_float_dec(if carry then std.sign(mantissa) else mantissa,
+                       zp2,
+                       blank,
+                       plus,
+                       ensure_pt,
+                       trailing,
+                       prec) + suff;
 
     // Render a value with an arbitrary format code.
     local format_code(val, code, fw, prec_or_null, i) =

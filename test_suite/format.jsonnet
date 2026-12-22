@@ -170,6 +170,15 @@ std.assertEqual(std.format('%+-16.4e', [910.3]), '+9.1030e+02     ') &&
 std.assertEqual(std.format('%-16.4e', [910.3]), '9.1030e+02      ') &&
 std.assertEqual(std.format('%#.0e', [910.3]), '9.e+02') &&
 std.assertEqual(std.format('%#.0e', [900]), '9.e+02') &&
+// A carry into a second mantissa digit advances the scientific exponent.
+std.assertEqual(std.format('%.0e', [9.5e10]), '1e+11') &&
+std.assertEqual(std.format('%.1e', [9.99]), '1.0e+01') &&
+std.assertEqual(std.format('%.1e', [-9.99]), '-1.0e+01') &&
+std.assertEqual(std.format('%.1e', [9.94]), '9.9e+00') &&
+std.assertEqual(std.format('%.1e', [9.99e-100]), '1.0e-99') &&
+std.assertEqual(std.format('%+011.1E', [9.999e99]), '+001.0E+100') &&
+std.assertEqual(std.format('%#.0E', [-9.50001e-100]), '-1.E-99') &&
+std.assertEqual(std.format('%.3E', [9.99951e77]), '1.000E+78') &&
 std.assertEqual(std.format('%.3e', [1000000001]), '1.000e+09') &&
 // For very small numbers, Go and C++ differ in the accuracy of log().
 // The following test makes sure that we don't at least have a runtime error
