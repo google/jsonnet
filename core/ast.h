@@ -593,7 +593,7 @@ struct LiteralNumber : public AST {
     std::string originalString;
     LiteralNumber(const LocationRange &lr, const Fodder &open_fodder, const std::string &str)
         : AST(lr, AST_LITERAL_NUMBER, open_fodder),
-          value(strtod(str.c_str(), nullptr)),
+          value(jsonnet_parse_number(str)),
           originalString(str)
     {
     }

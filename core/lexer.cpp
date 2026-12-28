@@ -15,6 +15,9 @@ limitations under the License.
 */
 
 #include <cassert>
+#include <clocale>
+#include <cstdlib>
+#include <cstring>
 
 #include <map>
 #include <sstream>
@@ -481,6 +484,25 @@ skip_char:
     }
 end:
     return r;
+}
+
+double jsonnet_parse_number(const std::string &str)
+{
+    // lex_number only ever writes '.' as the decimal separator, but strtod() reads the separator
+    // from LC_NUMERIC, so a program using the library after installing e.g. a German locale would
+    // read 0.95 as 0.  Translate the separator instead of converting through an explicitly
+    // classic-locale stream, so that out of range literals still produce an infinity for
+    // makeNumberCheck to reject.
+    const char *decimal_point = std::localeconv()->decimal_point;
+    if (decimal_point == nullptr || std::strcmp(decimal_point, ".") == 0) {
+        return std::strtod(str.c_str(), nullptr);
+    }
+    std::string localized = str;
+    const std::string::size_type dot = localized.find('.');
+    if (dot != std::string::npos) {
+        localized.replace(dot, 1, decimal_point);
+    }
+    return std::strtod(localized.c_str(), nullptr);
 }
 
 // Check that b has at least the same whitespace prefix as a and returns the amount of this
