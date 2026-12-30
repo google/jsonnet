@@ -33,7 +33,7 @@ limitations under the License.
 #include <ryml.hpp>
 #include <ryml_std.hpp>
 #else
-#include "rapidyaml-0.10.0.hpp"
+#include "rapidyaml.v0.16.0.singlehdr.hpp"
 #endif
 #include "state.h"
 #include "static_analysis.h"
@@ -1716,9 +1716,11 @@ class Interpreter {
         json j;
         try {
             // Use a custom EventHandler so we can attach error handling.
-            ryml::EventHandlerTree et{ryml::Callbacks{
-                nullptr, nullptr, nullptr, &Interpreter::handleRapidYamlError
-            }};
+            ryml::Callbacks cb;
+            cb.set_error_parse(&Interpreter::handleRapidYamlParseError);
+            cb.set_error_basic(&Interpreter::handleRapidYamlBasicError);
+            cb.set_error_visit(&Interpreter::handleRapidYamlVisitError);
+            ryml::EventHandlerTree et{cb};
             ryml::Parser pe(&et);
             ryml::Tree tree = ryml::parse_in_arena(&pe, ryml::to_csubstr(value));
 
@@ -3474,17 +3476,42 @@ class Interpreter {
         return r;
     }
 
-    static void handleRapidYamlError(const char* inner_msg, size_t length, ryml::Location loc, void * /* unused: userdata */)
+    static void handleRapidYamlError(const ryml::Location &loc, ryml::csubstr inner_msg)
     {
         std::ostringstream msg;
-        msg << "YAML error: " << loc.line << ":";
-        if (loc.col) {
-            msg << loc.col << ":";
-        } else if (loc.offset) {
-            msg << loc.offset << ":";
+        msg << "YAML error:";
+        if (loc.line != ryml::npos) {
+            msg << " " << loc.line << ":";
+            if (loc.col != ryml::npos) {
+                msg << loc.col << ":";
+            } else if (loc.offset != ryml::npos) {
+                msg << loc.offset << ":";
+            }
         }
-        msg << " " << std::string_view(inner_msg, length);
+        msg << " " << std::string_view(inner_msg.str, inner_msg.len);
         throw RapidYamlError(msg.str());
+    }
+
+    static void handleRapidYamlParseError(ryml::csubstr inner_msg,
+                                          const ryml::ErrorDataParse &errdata,
+                                          void * /* unused: userdata */)
+    {
+        handleRapidYamlError(errdata.ymlloc, inner_msg);
+    }
+
+    static void handleRapidYamlBasicError(ryml::csubstr inner_msg,
+                                          const ryml::ErrorDataBasic &errdata,
+                                          void * /* unused: userdata */)
+    {
+        handleRapidYamlError(errdata.location, inner_msg);
+    }
+
+    static void handleRapidYamlVisitError(ryml::csubstr inner_msg,
+                                          const ryml::ErrorDataVisit & /* unused: errdata */,
+                                          void * /* unused: userdata */)
+    {
+        // ErrorDataVisit only carries a C++ source location (cpploc), not a YAML location.
+        handleRapidYamlError(ryml::Location{}, inner_msg);
     }
 };
 
