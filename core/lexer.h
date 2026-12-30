@@ -406,6 +406,12 @@ Token::Kind lex_get_keyword_kind(const std::string &identifier);
 
 Tokens jsonnet_lex(const std::string &filename, const char *input);
 
+/** Convert the text of a NUMBER token to its value, regardless of the current C locale.
+ *
+ * This is the counterpart of jsonnet_unparse_number, which is likewise locale independent.
+ */
+double jsonnet_parse_number(const std::string &str);
+
 std::string jsonnet_unlex(const Tokens &tokens);
 
 }  // namespace jsonnet::internal
