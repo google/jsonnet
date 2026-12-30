@@ -82,7 +82,15 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Create Gemfile
         run: |
-          echo $'source "https://rubygems.org"\n\ngem "jekyll"\n' > Gemfile
+          cat <<'EOF' > Gemfile
+          source "https://rubygems.org"
+
+          gem "jekyll"
+          # Removed from Ruby default gems (3.4/4.0) and not yet declared by
+          # liquid 4.0.4 / jekyll 4.4.1.
+          gem "bigdecimal"
+          gem "logger"
+          EOF
       - name: Setup Ruby and Jekyll
         uses: ruby/setup-ruby@8d27f39a5e7ad39aebbcbd1324f7af020229645c # v1.287.0
         with:
