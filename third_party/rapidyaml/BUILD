@@ -10,7 +10,7 @@ cc_library(
         "rapidyaml.cpp",
     ],
     hdrs = [
-        "rapidyaml-0.10.0.hpp",
+        "rapidyaml.v0.16.0.singlehdr.hpp",
     ],
     includes = ["."],
     visibility = ["//core:__pkg__"],

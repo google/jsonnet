@@ -70,7 +70,7 @@ if(USE_SYSTEM_JSON)
 endif()
 
 if(USE_SYSTEM_RAPIDYAML)
-    find_package(ryml 0.10.0 REQUIRED)
+    find_package(ryml 0.16.0 REQUIRED)
 endif()
 
 #### Utility function to configure a target with our preferred C and C++ compilation flags.
@@ -162,7 +162,7 @@ function(configure_jsonnet_obj_target LIB_TARGET_NAME)
     else()
         target_sources(${LIB_TARGET_NAME}
             PRIVATE
-                third_party/rapidyaml/rapidyaml-0.10.0.hpp
+                third_party/rapidyaml/rapidyaml.v0.16.0.singlehdr.hpp
                 third_party/rapidyaml/rapidyaml.cpp
         )
     endif()
