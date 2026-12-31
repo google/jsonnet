@@ -179,13 +179,13 @@ title: Tooling
   <div class="hgroup-inline">
     <div class="panel">
       <p>
-        The linter is another command-line utility bundled with the Go build of Jsonnet.  You can
-        check files as so:
+        The Go implementation of Jsonnet includes a linter. It can flag unused variables,
+        missing function arguments, and references to nonexistent object fields.
       </p>
+      <p>Install the linter with Go:</p>
+      <pre>go install github.com/google/go-jsonnet/cmd/jsonnet-lint@latest</pre>
+      <p>Then run it on a Jsonnet file:</p>
       <pre>jsonnet-lint file.jsonnet</pre>
-      <p>
-        Currently it is rudimentary and only checks for unused variables.
-      </p>
     </div>
     <div style="clear: both"></div>
   </div>
