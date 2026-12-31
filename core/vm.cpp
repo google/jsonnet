@@ -1697,6 +1697,38 @@ class Interpreter {
 
         std::string value = encode_utf8(static_cast<HeapString *>(args[0].v.h)->value);
 
+        // Both json::parse and otherJsonToHeap recurse once per nesting
+        // level, so a deeply nested document (e.g. tens of thousands of
+        // '[') overflows the stack instead of producing an error. Scan
+        // the text first and reject excessive nesting, using the same
+        // limit as the Jsonnet parser (MAX_PARSER_DEPTH in parser.cpp).
+        // Brackets inside strings do not count.
+        {
+            static const unsigned MAX_JSON_DEPTH = 1000;
+            unsigned depth = 0;
+            bool in_string = false;
+            bool escaped = false;
+            for (char c : value) {
+                if (in_string) {
+                    if (escaped) {
+                        escaped = false;
+                    } else if (c == '\\') {
+                        escaped = true;
+                    } else if (c == '"') {
+                        in_string = false;
+                    }
+                } else if (c == '"') {
+                    in_string = true;
+                } else if (c == '[' || c == '{') {
+                    if (++depth > MAX_JSON_DEPTH) {
+                        throw makeError(loc, "parseJson: JSON nesting exceeds maximum depth of 1000.");
+                    }
+                } else if ((c == ']' || c == '}') && depth > 0) {
+                    --depth;
+                }
+            }
+        }
+
         try {
             auto j = json::parse(value);
 
