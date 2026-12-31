@@ -1,0 +1,2 @@
+RUNTIME ERROR: parseJson: JSON nesting exceeds maximum depth of 1000.
+	error.std_parseJson_deep_nesting.jsonnet:1:1-67	
