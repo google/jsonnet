@@ -24,7 +24,7 @@ jobs:
     # Enable this workflow job once it does, to detect regressions.
     if: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check clang-format (make test-formatting)
         run: |
           make test-formatting
@@ -33,7 +33,7 @@ jobs:
     name: Build and test using plain Makefile
     runs-on: "ubuntu-22.04"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Add system tools
         run: |
           sudo apt-get update && sudo apt-get install libgtest-dev help2man
@@ -60,8 +60,8 @@ jobs:
         # 3.9 EOL was 31 Oct 2025
         python_version: ["3.8", "3.10", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "${{ matrix.python_version }}"
       - name: Build
@@ -80,7 +80,7 @@ jobs:
     name: Build and test using CMake
     runs-on: "ubuntu-22.04"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Configure (cmake)
         run: |
           cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -B "${{github.workspace}}/build"
@@ -97,7 +97,7 @@ jobs:
     name: Build and test using Bazel
     runs-on: "ubuntu-22.04"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build
         run: |
           bazelisk build --lockfile_mode=error -c opt //cmd:all
@@ -113,7 +113,7 @@ jobs:
       matrix:
         bazel_version: ["7.*", "8.*", "9.*"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build
         env:
           USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
@@ -125,7 +125,7 @@ jobs:
     name: Build CMake example
     runs-on: "ubuntu-22.04"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build
         run: |
           cd examples/cmake
