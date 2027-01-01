@@ -343,6 +343,12 @@ static ArgStatus process_args(int argc, const char **argv, JsonnetConfig *config
         return ARG_FAILURE;
     }
 
+    if (config->evalMulti && config->evalStream) {
+        std::cerr << "ERROR: cannot use --multi with --yaml-stream" << std::endl;
+        usage(std::cerr);
+        return ARG_FAILURE;
+    }
+
     const char *want = config->filenameIsCode ? "code" : "filename";
     if (remaining_args.size() == 0) {
         std::cerr << "ERROR: must give " << want << "\n" << std::endl;

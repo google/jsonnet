@@ -141,6 +141,8 @@ unset -v SED_STDOUT
 do_test "nonewline_yaml1" 1 --no-trailing-newline --yaml-stream -e '[{a:1},{b:2},{c:3}]'
 
 do_test "multi4" 1 -m -- -e 'null'
+do_test "multi_yaml1" 1 -y -m "${OUT_DIR}/multi_yaml1" -e '{ "out.yaml": [{a:1},{b:2}] }'
+do_test "multi_yaml2" 1 --multi "${OUT_DIR}/multi_yaml2" --yaml-stream -e '{ "out.yaml": [{a:1},{b:2}] }'
 do_test "yaml1" 0 -y -e '[1,2,3]'
 do_test "yaml2" 1 -y -e 'null'
 if do_test "yaml3" 0 -y -o "${OUT_DIR}/yaml3/stream" -e '[1,2,3]'; then
