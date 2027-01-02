@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-14, macos-latest]
+        os: [ubuntu-22.04, ubuntu-24.04-arm, windows-latest, macos-14, macos-latest]
 
     permissions:
       contents: read
